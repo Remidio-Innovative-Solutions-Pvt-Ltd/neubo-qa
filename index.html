@@ -260,13 +260,18 @@
             const el = document.getElementById('builds');
             if (!items.length) { el.innerHTML = '<div class="state">No builds yet.</div>'; return; }
 
-            // group by version+build, newest build first
+            // group by version+build, most recently published first
+            // (build numbers aren't monotonic across versions, so sort by date)
             const groups = {};
+            const newest = {};
             for (const it of items) {
                 const key = it.version + ' (build ' + it.build + ')';
                 (groups[key] = groups[key] || []).push(it);
+                const t = Date.parse(it.date) || 0;
+                if (!(key in newest) || t > newest[key]) newest[key] = t;
             }
             const keys = Object.keys(groups).sort((a, b) => {
+                if (newest[b] !== newest[a]) return newest[b] - newest[a];
                 const ba = parseInt(a.match(/build (\d+)/)[1]), bb = parseInt(b.match(/build (\d+)/)[1]);
                 return bb - ba;
             });
